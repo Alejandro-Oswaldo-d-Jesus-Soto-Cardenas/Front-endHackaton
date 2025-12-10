@@ -1,0 +1,22 @@
+# docker-compose -f docker-compose-fe.yml up -d
+# docker-compose -f docker-compose-fe.yml down
+version: '3.8'
+
+services:
+  frontend:
+    image: gianmarco/front-end:1.0        # ← Tu imagen en Docker Hub
+    container_name: front-end
+    restart: unless-stopped               # ← Se reinicia solo si se cae
+    ports:
+      - "4200:80"                         # ← IMPORTANTE: 4200 del host → 80 del contenedor (Nginx sirve en 80)
+    environment:
+      - NGINX_PORT=80                     # ← Nginx escucha en 80
+      # LA URL DEL BACKEND: ¡¡¡AQUÍ ESTABA EL ERROR!!!
+      - API_URL_IP=http://TU_IP_PUBLICA_EC2:8088/v1/api  
+      # ↑ REEMPLAZA "TU_IP_PUBLICA_EC2" por la IP real de tu EC2 (ej: 54.123.45.67)
+    networks:
+      - my-network
+
+networks:
+  my-network:
+    external: true  # ← Usa la misma red que tu backend y base de datos

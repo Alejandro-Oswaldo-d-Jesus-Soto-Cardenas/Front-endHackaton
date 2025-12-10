@@ -1,0 +1,197 @@
+<div class="container-fluid p-0">
+  <!-- HERO HEADER - DIARIO CIUDADANO -->
+  <div class="hero-header position-relative overflow-hidden">
+    <!-- Fondo con gradiente + patrón sutil -->
+    <div class="hero-bg"></div>
+    
+    <div class="container position-relative z-10 py-5">
+      <div class="row align-items-center min-vh-75">
+        <div class="col-lg-8 text-white">
+          <div class="hero-content">
+            <!-- Logo/Título -->
+            <h1 class="display-1 fw-bold mb-3 text-shadow">
+              DIARIO<br>
+              <span class="text-warning">CIUDADANO</span>
+            </h1>
+            
+            <p class="lead fs-3 mb-4 opacity-90">
+              La voz de tu comunidad. Noticias reales, por y para la gente.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mb-5">
+              <div class="badge bg-white text-primary fs-6 px-4 py-3 rounded-pill shadow-sm">
+                Periodismo Independiente
+              </div>
+              <div class="badge bg-warning text-dark fs-6 px-4 py-3 rounded-pill shadow-sm">
+                Noticias del Pueblo
+              </div>
+              <div class="badge bg-success text-white fs-6 px-4 py-3 rounded-pill shadow-sm">
+                100% Gratuito
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="d-flex flex-wrap gap-3">
+              <a routerLink="/nueva-noticia" class="btn btn-warning btn-lg px-5 py-3 shadow-lg fw-bold">
+                Publicar Noticia
+              </a>
+              <a routerLink="/noticias" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold">
+                Ver Todas las Noticias →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Imagen decorativa (opcional) -->
+        <div class="col-lg-4 d-none d-lg-block text-end">
+          <div class="hero-image">
+            <img src="assets/img/diario-ciudadano-logo.png" 
+                 alt="Diario Ciudadano" 
+                 class="img-fluid rounded-4 shadow-lg"
+                 style="max-width: 380px;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ola decorativa inferior -->
+    <div class="wave-bottom">
+      <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+        <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" 
+              opacity=".25" class="shape-fill"></path>
+        <path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,87.51,139.51,94.89,197.78,90.84c64.43-4.49,127.11-31.51,190.74-29.08,78.3,3,148.36,28.64,220.43,39.32,39.14,5.81,79.39,8.53,119.53,8.53,77.45,0,135.44-35.2,193.44-66.25V0Z" 
+              opacity=".5" class="shape-fill"></path>
+        <path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" 
+              class="shape-fill"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Contenido de noticias -->
+  <div class="container py-5">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;"></div>
+      <p class="fs-4 mt-3 text-muted">Cargando las últimas noticias...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger rounded-4 shadow">
+      <strong>Error:</strong> {{ error }}
+      <button class="btn btn-sm btn-outline-danger ms-3" (click)="cargarNoticias()">Reintentar</button>
+    </div>
+
+    <!-- Sin noticias -->
+    <div *ngIf="!loading && noticias.length === 0" class="text-center py-5">
+      <h3 class="text-muted mb-4">Aún no hay noticias publicadas</h3>
+      <a routerLink="/nueva-noticia" class="btn btn-warning btn-lg">
+        Sé el primero en publicar
+      </a>
+    </div>
+
+    <!-- Grid de noticias -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" *ngIf="noticias.length > 0">
+      <div class="col" *ngFor="let noticia of noticias">
+        <div class="card noticia-card h-100 border-0 shadow-sm overflow-hidden">
+          <div class="position-relative">
+            <img [src]="noticia.fotos?.[0]?.ruta_foto || 'https://via.placeholder.com/600x400/667eea/ffffff?text=DIARIO+CIUDADANO'"
+                 class="card-img-top" style="height: 220px; object-fit: cover;">
+            <div class="position-absolute top-0 end-0 p-3">
+              <span class="badge bg-primary fs-6">Noticia</span>
+            </div>
+          </div>
+          
+          <div class="card-body d-flex flex-column">
+            <small class="text-muted mb-2">
+              {{ noticia.fecha_publicacion | date:'dd MMMM yyyy' }} • 
+              {{ noticia.corresponsal?.name || 'Anónimo' }}
+            </small>
+            
+            <h5 class="card-title fw-bold">{{ noticia.titulo }}</h5>
+            
+            <p class="card-text text-muted flex-grow-1">
+              {{ noticia.contenido | slice:0:120 }}...
+            </p>
+
+            <div class="mt-auto">
+              <a routerLink="/noticia/{{ noticia.id_noticia }}" class="btn btn-primary btn-sm">
+                Leer más →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESTILOS DEL HEADER -->
+<style>
+  .hero-header {
+    min-height: 90vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+  }
+
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><circle cx="200" cy="200" r="80" fill="%23ffffff20"/><circle cx="800" cy="300" r="120" fill="%23ffffff15"/><circle cx="600" cy="700" r="100" fill="%23ffffff18"/></svg>') center/cover;
+    opacity: 0.1;
+  }
+
+  .text-shadow {
+    text-shadow: 3px 3px 10px rgba(0,0,0,0.5);
+  }
+
+  .wave-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+  }
+
+  .wave-bottom svg {
+    position: relative;
+    display: block;
+    width: calc(100% + 1.3px);
+    height: 150px;
+  }
+
+  .shape-fill {
+    fill: #ffffff;
+  }
+
+  .noticia-card {
+    transition: all 0.3s ease;
+    border-radius: 1rem !important;
+  }
+
+  .noticia-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2) !important;
+  }
+
+  .btn-warning {
+    background: linear-gradient(45deg, #f39c12, #e67e22);
+    border: none;
+    box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+  }
+
+  .btn-warning:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(243, 156, 18, 0.5);
+  }
+
+  @media (max-width: 768px) {
+    .hero-header {
+      min-height: 80vh;
+    }
+    .display-1 {
+      font-size: 3.5rem;
+    }
+  }
+</style>

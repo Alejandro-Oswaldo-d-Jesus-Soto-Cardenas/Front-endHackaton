@@ -1,0 +1,189 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="header-section bg-gradient text-white py-5 mb-5">
+    <div class="container">
+      <h1 class="display-4 fw-bold mb-0">✏️ Publicar Nueva Noticia</h1>
+    </div>
+  </div>
+
+  <div class="container mb-5">
+    <!-- Error Alert -->
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <strong>⚠️ Error:</strong> {{ error }}
+      <button type="button" class="btn-close" (click)="error = null"></button>
+    </div>
+
+    <!-- Formulario -->
+    <div class="row">
+      <div class="col-lg-8">
+        <form [formGroup]="formulario" (ngSubmit)="enviarNoticia()" class="card shadow-sm p-4">
+          
+          <!-- Selección de Corresponsal -->
+          <div class="mb-4">
+            <label for="corresponsal" class="form-label fw-bold">👤 Corresponsal</label>
+              <select 
+              id="corresponsal" 
+              class="form-select form-select-lg"
+              formControlName="id_corresponsal">
+              <option value="" disabled selected>Selecciona un corresponsal...</option>
+              <option *ngFor="let c of corresponsales" [value]="c.id">
+                {{ c.name }} {{ c.surnames }} - {{ c.district }}, {{ c.province }}
+              </option>
+            </select>
+            <div *ngIf="cargandoCorresponsales" class="small text-muted mt-2">
+              <span class="spinner-border spinner-border-sm me-2"></span> Cargando corresponsales...
+            </div>
+          </div>
+
+          <!-- Título -->
+          <div class="mb-4">
+            <label for="titulo" class="form-label fw-bold">📝 Título de la Noticia</label>
+            <input 
+              type="text" 
+              id="titulo"
+              class="form-control form-control-lg"
+              placeholder="Ingresa un título atractivo..."
+              formControlName="titulo">
+            <div *ngIf="formulario.get('titulo')?.invalid && formulario.get('titulo')?.touched" class="small text-danger mt-2">
+              El título debe tener al menos 5 caracteres
+            </div>
+          </div>
+
+          <!-- Contenido -->
+          <div class="mb-4">
+            <label for="contenido" class="form-label fw-bold">📄 Contenido</label>
+            <textarea 
+              id="contenido"
+              class="form-control"
+              rows="10"
+              placeholder="Escribe el contenido de la noticia aquí..."
+              formControlName="contenido"
+              style="font-size: 1rem;"></textarea>
+            <div *ngIf="formulario.get('contenido')?.invalid && formulario.get('contenido')?.touched" class="small text-danger mt-2">
+              El contenido debe tener al menos 20 caracteres
+            </div>
+            <small class="text-muted d-block mt-2">
+              {{ formulario.get('contenido')?.value?.length || 0 }} caracteres
+            </small>
+          </div>
+
+          <!-- URL del Video (Opcional) -->
+          <div class="mb-4">
+            <label for="video" class="form-label fw-bold">🎥 URL del Video (Opcional)</label>
+            <input 
+              type="url" 
+              id="video"
+              class="form-control form-control-lg"
+              placeholder="https://www.youtube.com/watch?v=..."
+              formControlName="video_url">
+          </div>
+
+          <!-- Subida de Fotos -->
+          <div class="mb-4">
+            <label for="fotos" class="form-label fw-bold">🖼️ Fotos de la Noticia (Opcional)</label>
+            <div class="input-group">
+              <input 
+                type="file" 
+                id="fotos"
+                class="form-control"
+                multiple
+                accept="image/*"
+                (change)="onFileChange($event)">
+            </div>
+            <small class="text-muted d-block mt-2">
+              Puedes seleccionar múltiples imágenes
+            </small>
+
+            <!-- Vista previa de fotos -->
+            <div *ngIf="previews.length > 0" class="mt-4">
+              <h6 class="fw-bold">Vista Previa:</h6>
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-4" *ngFor="let preview of previews; let i = index">
+                  <div class="position-relative">
+                    <img [src]="preview" class="img-fluid rounded shadow-sm" alt="Preview">
+                    <button 
+                      type="button"
+                      class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2"
+                      (click)="eliminarFoto(i)">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones -->
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <button 
+              type="button" 
+              class="btn btn-secondary btn-lg"
+              (click)="cancelar()"
+              [disabled]="enviando">
+              Cancelar
+            </button>
+            <button 
+              type="submit" 
+              class="btn btn-primary btn-lg"
+              [disabled]="!formulario.valid || enviando">
+              <span *ngIf="!enviando">✓ Publicar Noticia</span>
+              <span *ngIf="enviando">
+                <span class="spinner-border spinner-border-sm me-2"></span> Publicando...
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Info lateral -->
+      <div class="col-lg-4">
+        <div class="card bg-light p-4 shadow-sm">
+          <h6 class="fw-bold mb-3">📋 Recomendaciones</h6>
+          <ul class="list-unstyled small text-muted">
+            <li class="mb-2">✓ Escribe un título claro y descriptivo</li>
+            <li class="mb-2">✓ Incluye detalles importantes en el contenido</li>
+            <li class="mb-2">✓ Adjunta fotos o video para mayor impacto</li>
+            <li class="mb-2">✓ Revisa la información antes de publicar</li>
+            <li>✓ La noticia será revisada antes de aparecer</li>
+          </ul>
+
+          <hr class="my-4">
+
+          <h6 class="fw-bold mb-3">🔒 Privacidad</h6>
+          <p class="small text-muted">
+            Tus datos serán protegidos según nuestra política de privacidad. Solo el contenido de la noticia será visible públicamente.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .header-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+
+  .form-control, .form-select {
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%);
+  }
+</style>

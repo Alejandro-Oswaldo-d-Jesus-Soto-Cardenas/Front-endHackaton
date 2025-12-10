@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Base de Datos SQL Server
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: diario-ciudadano-db
+    environment:
+      SA_PASSWORD: "Password123!"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - diario-network
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Password123!" -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API (Placeholder - reemplazar con tu imagen)
+  backend:
+    image: backend:latest
+    container_name: diario-ciudadano-api
+    environment:
+      DATABASE_URL: "Server=mssql;Database=diario_ciudadano;User Id=sa;Password=Password123!;"
+      NODE_ENV: "production"
+    ports:
+      - "8088:8088"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - diario-network
+    restart: unless-stopped
+
+  # Frontend Angular
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diario-ciudadano-web
+    ports:
+      - "80:4200"
+    environment:
+      API_URL: "http://backend:8088/api"
+    depends_on:
+      - backend
+    networks:
+      - diario-network
+    restart: unless-stopped
+
+volumes:
+  mssql_data:
+    driver: local
+
+networks:
+  diario-network:
+    driver: bridge

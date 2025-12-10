@@ -1,0 +1,226 @@
+<div class="container-fluid min-vh-100 bg-light">
+  <!-- HEADER ÉPICO CON TEXTO NEGRO Y NEGRITA -->
+  <div class="header-section bg-white border-bottom border-5 border-primary shadow-lg py-5 mb-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-3 fw-bold mb-3 text-dark">
+            Gestión de Corresponsales
+          </h1>
+          <p class="fs-2 text-dark fw-bold opacity-90">
+            Administra reporteros y corresponsales de tu diario ciudadano
+          </p>
+        </div>
+        <div class="col-lg-4 text-end">
+          <div class="d-flex flex-column flex-lg-row gap-3 justify-content-end">
+            <button class="btn btn-primary btn-lg px-5 shadow hover-lift fw-bold" (click)="generarReporte()">
+              Generar Reporte
+            </button>
+            <button class="btn btn-success btn-lg px-5 shadow-lg hover-lift fw-bold" (click)="abrirModalNuevo()">
+              + Nuevo Corresponsal
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container pb-5">
+    <!-- Loading -->
+    <div *ngIf="cargando" class="text-center py-5 my-5">
+      <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;"></div>
+      <p class="fs-2 mt-4 text-primary fw-bold">Cargando corresponsales...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger rounded-4 shadow-lg p-4 mb-5">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill fs-1 me-4 text-danger"></i>
+        <div>
+          <h4 class="fw-bold text-danger mb-1">¡Error!</h4>
+          <p class="mb-0 fs-5">{{ error }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <ng-container *ngIf="!cargando">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-primary text-white py-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 fw-bold">Lista de Corresponsales</h3>
+            <span class="badge bg-white text-primary fs-5 px-4 py-2 rounded-pill">
+              {{ corresponsales.length }} activos
+            </span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th class="ps-4 py-4 fw-bold">Corresponsal</th>
+                <th class="text-center py-4 fw-bold">DNI</th>
+                <th class="py-4 fw-bold">Ubicación</th>
+                <th class="text-center py-4 fw-bold">Estado</th>
+                <th class="text-center pe-4 py-4 fw-bold">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of corresponsales" [class.table-secondary]="!c.status">
+                <td class="ps-4 py-4">
+                  <div class="d-flex align-items-center">
+                    <div class="avatar rounded-circle text-white fw-bold d-flex align-items-center justify-content-center me-3"
+                         [style.background-color]="getRandomColor(c.id)">
+                      {{ getInitials(c.name, c.surnames) }}
+                    </div>
+                    <div>
+                      <div class="fw-bold fs-5 text-dark">{{ c.name }} {{ c.surnames }}</div>
+                      <small class="text-muted">{{ c.locality || 'Sin localidad' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-center py-4">
+                  <span class="badge bg-dark fs-6 px-4 py-2">{{ c.id_doc }}</span>
+                </td>
+                <td class="py-4">
+                  <div class="fw-bold text-primary fs-5">{{ c.district }}</div>
+                  <small class="text-muted d-block">{{ c.province }}, {{ c.department }}</small>
+                </td>
+                <td class="text-center py-4">
+                  <span class="badge fs-5 px-4 py-3 rounded-pill"
+                        [class.bg-success]="c.status"
+                        [class.bg-secondary]="!c.status">
+                    {{ c.status ? 'ACTIVO' : 'INACTIVO' }}
+                  </span>
+                </td>
+                <td class="text-center pe-4 py-4">
+                  <button class="btn btn-outline-primary btn-sm me-2 hover-lift"
+                          (click)="abrirModalEdicion(c)"
+                          [disabled]="!c.status">
+                    Editar
+                  </button>
+                  <button class="btn btn-sm hover-lift"
+                          [class.btn-warning]="c.status"
+                          [class.btn-success]="!c.status"
+                          (click)="cambiarStatus(c)">
+                    {{ c.status ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Sin resultados -->
+          <div *ngIf="corresponsales.length === 0" class="text-center py-5 my-5">
+            <i class="bi bi-person-x-fill fs-1 text-muted mb-4"></i>
+            <h3 class="text-muted fw-bold">No hay corresponsales aún</h3>
+            <button class="btn btn-success btn-lg px-5 shadow-lg hover-lift mt-3" (click)="abrirModalNuevo()">
+              + Crear el primero
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- MODAL (sin cambios) -->
+  <div class="modal fade" [class.show]="mostrarModal" [style.display]="mostrarModal ? 'block' : 'none'" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-2xl rounded-4">
+        <div class="modal-header bg-primary text-white py-4">
+          <h4 class="modal-title fw-bold">
+            {{ modoEdicion ? 'Editar Corresponsal' : 'Nuevo Corresponsal' }}
+          </h4>
+          <button type="button" class="btn-close btn-close-white" (click)="cerrarModal()"></button>
+        </div>
+        <div class="modal-body p-5 bg-light">
+          <form [formGroup]="formulario">
+            <div class="row g-4">
+              <div class="col-lg-6">
+                <label class="form-label fw-bold">Nombre</label>
+                <input type="text" class="form-control form-control-lg" formControlName="name">
+              </div>
+              <div class="col-lg-6">
+                <label class="form-label fw-bold">Apellidos</label>
+                <input type="text" class="form-control form-control-lg" formControlName="surnames">
+              </div>
+              <div class="col-lg-6">
+                <label class="form-label fw-bold">DNI</label>
+                <input type="text" class="form-control form-control-lg" formControlName="id_doc">
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">Departamento</label>
+                <select class="form-select form-select-lg" formControlName="department" (change)="onDepartamentoChange()">
+                  <option value="">Seleccionar...</option>
+                  <option *ngFor="let d of departamentos" [value]="d">{{ d }}</option>
+                </select>
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">Provincia</label>
+                <select class="form-select form-select-lg" formControlName="province" (change)="onProvinciaChange()">
+                  <option value="">Seleccionar...</option>
+                  <option *ngFor="let p of provincias" [value]="p">{{ p }}</option>
+                </select>
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label fw-bold">Distrito</label>
+                <select class="form-select form-select-lg" formControlName="district">
+                  <option value="">Seleccionar...</option>
+                  <option *ngFor="let d of distritos" [value]="d">{{ d }}</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold">Localidad</label>
+                <input type="text" class="form-control form-control-lg" formControlName="locality">
+              </div>
+              <div class="col-12">
+                <div class="form-check form-switch form-check-reverse float-end">
+                  <input class="form-check-input" type="checkbox" id="status" formControlName="status">
+                  <label class="form-check-label fw-bold" for="status">Activo</label>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer border-0 py-4">
+          <button class="btn btn-secondary btn-lg px-5" (click)="cerrarModal()" [disabled]="enviandoFormulario">
+            Cancelar
+          </button>
+          <button class="btn btn-success btn-lg px-5" (click)="guardarCorresponsal()" 
+                  [disabled]="!formulario.valid || enviandoFormulario">
+            {{ modoEdicion ? 'Actualizar' : 'Guardar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop fade" [class.show]="mostrarModal" *ngIf="mostrarModal"></div>
+</div>
+
+<!-- ESTILOS MEJORADOS -->
+<style>
+  .header-section {
+    background: white !important;
+  }
+
+  .hover-lift {
+    transition: all 0.3s ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  }
+
+  .avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.3rem;
+    font-weight: bold;
+  }
+
+  .table-primary {
+    --bs-table-bg: #e3f2fd !important;
+  }
+</style>
